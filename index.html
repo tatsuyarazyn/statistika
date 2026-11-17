@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Statistika & Probabilitas</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Library Eksternal via CDN -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="script.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <h1>Aplikasi Statistika & Probabilitas</h1>
+        <p>UTS Statistika - Program Studi Teknik Informatika</p>
+    </header>
+
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('deskriptif', this)">1. Statistik Deskriptif</button>
+        <button class="tab-btn" onclick="switchTab('probabilitas', this)">2. Kalkulator Probabilitas</button>
+    </nav>
+
+    <main class="container">
+        <!-- ================= MODUL 1: STATISTIK DESKRIPTIF ================= -->
+        <section id="deskriptif" class="tab-content active">
+            <div class="card">
+                <h2>Input Data Numerik</h2>
+                <div class="input-mode">
+                    <label><input type="radio" name="mode" value="manual" checked onchange="toggleInputMode()"> Input Manual</label>
+                    <label><input type="radio" name="mode" value="csv" onchange="toggleInputMode()"> Upload File CSV</label>
+                </div>
+
+                <div id="manual-input-group">
+                    <textarea id="data-input" rows="4" placeholder="Masukkan angka dipisahkan koma atau spasi (contoh: 12, 15, 18, 20, 22, 25, 25, 30, 85)"></textarea>
+                </div>
+
+                <div id="csv-input-group" style="display: none;">
+                    <input type="file" id="csv-file" accept=".csv">
+                    <small>Pastikan file CSV berisi kolom angka numerik.</small>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="prosesStatistik()">Hitung Statistik</button>
+                    <button class="btn-secondary" onclick="muatContohStatistik()">Muat Contoh Data</button>
+                </div>
+            </div>
+
+            <div id="hasil-statistik" style="display: none;">
+                <div class="card">
+                    <h2>Hasil Perhitungan Statistik</h2>
+                    <div class="stats-grid" id="stats-grid">
+                        <!-- Hasil 14 metrik akan di-render di sini oleh JS -->
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="card">
+                        <h3>Visualisasi Boxplot (Deteksi Outlier)</h3>
+                        <div id="boxplot-chart"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Visualisasi Histogram Frekuensi</h3>
+                        <div id="histogram-chart"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODUL 2: PROBABILITAS ================= -->
+        <section id="probabilitas" class="tab-content">
+            <!-- Bagian A: Probabilitas Dasar -->
+            <div class="card">
+                <div class="card-header-flex">
+                    <h2>A. Probabilitas Dasar</h2>
+                    <button class="btn-secondary" onclick="muatContohDasar()">Muat Contoh Kasus Soal</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="prob-a">Probabilitas Kejadian A — P(A):</label>
+                        <input type="number" id="prob-a" step="0.01" min="0" max="1" placeholder="0.0 - 1.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="prob-b">Probabilitas Kejadian B — P(B):</label>
+                        <input type="number" id="prob-b" step="0.01" min="0" max="1" placeholder="0.0 - 1.0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="kondisi-kejadian">Hubungan Kejadian:</label>
+                    <select id="kondisi-kejadian">
+                        <option value="saling_lepas">Saling Lepas (Mutually Exclusive)</option>
+                        <option value="independen">Independen (Saling Bebas)</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="hitungProbabilitasDasar()">Hitung Probabilitas Dasar</button>
+
+                <div id="output-prob-dasar" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- Bagian B: Probabilitas Bersyarat & Teorema Bayes -->
+            <div class="card">
+                <div class="card-header-flex">
+                    <h2>B. Probabilitas Bersyarat & Teorema Bayes</h2>
+                    <button class="btn-secondary" onclick="muatContohBayes()">Muat Contoh Kasus Phishing</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="prior-p">Prior / Prevalensi — P(A) dalam %:</label>
+                        <input type="number" id="prior-p" step="0.1" min="0" max="100" placeholder="Contoh: 8">
+                    </div>
+                    <div class="form-group">
+                        <label for="sens-p">Sensitivitas / True Positive — P(B|A) dalam %:</label>
+                        <input type="number" id="sens-p" step="0.1" min="0" max="100" placeholder="Contoh: 92">
+                    </div>
+                    <div class="form-group">
+                        <label for="fp-p">False Positive — P(B|A') dalam %:</label>
+                        <input type="number" id="fp-p" step="0.1" min="0" max="100" placeholder="Contoh: 3">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="hitungBayes()">Hitung Teorema Bayes</button>
+
+                <div id="output-bayes" class="result-box" style="display: none;"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
